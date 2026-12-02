@@ -212,8 +212,8 @@
     </div>
     -->
 
-    <!-- Menú de Navidad slim banner (visible hasta el 24/12/2026, ver setupXmasStrip en app.js) -->
-    <div class="cocido-strip xmas-strip" id="xmasStrip" hidden>
+    <!-- Menú de Navidad slim banner (visible hasta la fecha de data-until, ver setupXmasStrip en app.js) -->
+    <div class="cocido-strip xmas-strip" data-until="2026-12-24" hidden>
       <div class="cocido-strip-logo" role="img" aria-label="Restaurante Arantxa"></div>
       <div class="cocido-strip-body">
         <div class="cocido-strip-eyebrow" data-i18n="xmasStrip.eyebrow">Comidas y cenas de empresa</div>
@@ -222,6 +222,18 @@
       </div>
       <span class="cocido-strip-price">50 €<small data-i18n="xmasStrip.unit">persona</small></span>
       <a href="reservar.html" class="btn btn-primary" data-i18n="xmasStrip.cta">Reservar</a>
+    </div>
+
+    <!-- Menú degustación Nochebuena y Fin de Año (hasta 31/12) -->
+    <div class="cocido-strip xmas-strip" data-until="2026-12-31" hidden>
+      <div class="cocido-strip-logo" role="img" aria-label="Restaurante Arantxa"></div>
+      <div class="cocido-strip-body">
+        <div class="cocido-strip-eyebrow" data-i18n="festStrip.eyebrow">24 y 31 de diciembre · Cena</div>
+        <h3 data-i18n="festStrip.title">Nochebuena y <em>Fin de Año</em></h3>
+        <p data-i18n="festStrip.desc">Menú degustación de nueve pases, postres, cava, uvas y cotillón. Bebida incluida durante la cena.</p>
+      </div>
+      <span class="cocido-strip-price">90 €<small data-i18n="festStrip.unit">persona</small></span>
+      <a href="reservar.html" class="btn btn-primary" data-i18n="festStrip.cta">Reservar</a>
     </div>
 
     <!-- Menú del día slim banner -->

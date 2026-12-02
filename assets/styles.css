@@ -1351,3 +1351,21 @@ footer {
   .xmas-actions { margin-top: 14px; gap: 8px; }
   .xmas-actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
 }
+
+/* Popup Navidad: pestañas, lista numerada y postres */
+.xmas-panel[hidden] { display: none; }
+.xmas-tabs { display: flex; justify-content: center; gap: 6px; margin: 4px 0 18px; flex-wrap: wrap; }
+.xmas-tabs button { padding: 8px 14px; font-family: var(--display); font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: rgba(245,237,224,0.65); border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 2px; }
+.xmas-tabs button:hover { color: var(--cream); }
+.xmas-tabs button.active { color: var(--gold-bright); border-color: var(--gold-deep); background: rgba(212,168,87,0.08); }
+.xmas-list.numbered { counter-reset: xm; text-align: left; }
+.xmas-list.numbered li { counter-increment: xm; display: flex; align-items: baseline; gap: 14px; padding: 6px 0; font-size: .98rem; }
+.xmas-list.numbered li::before { content: counter(xm); display: inline-flex; flex: 0 0 24px; height: 24px; align-items: center; justify-content: center; margin: 0; font-family: var(--display); font-size: .72rem; color: var(--gold-bright); border: 1px solid var(--gold-deep); border-radius: 50%; }
+.xmas-list.numbered li + li::before { margin-bottom: 0; font-size: .72rem; display: inline-flex; }
+.xmas-desserts { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.xmas-sub { font-family: var(--display); font-size: .78rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.xmas-box .xmas-desserts p { margin: 0 0 3px; font-family: var(--serif); font-size: .98rem; color: var(--cream); }
+@media (max-width: 600px) {
+  .xmas-tabs button { padding: 7px 10px; font-size: .62rem; letter-spacing: .12em; }
+  .xmas-list.numbered li { font-size: .9rem; gap: 10px; }
+}

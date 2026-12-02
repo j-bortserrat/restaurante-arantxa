@@ -133,6 +133,9 @@
       'form.navidad.title': '🎄 Menú de Navidad · 50 €/pax',
       'form.navidad.desc': 'Comidas y cenas de empresa. Entrantes, calamar, cachopo, postres, café, chupito y bebida incluida.',
       'form.navidad.note': 'ℹ️ El menú de Navidad se sirve para toda la mesa. Disponible hasta el 24 de diciembre.',
+      'form.fest.title': '🥂 Nochebuena y Fin de Año · 90 €/pax',
+      'form.fest.desc': 'Menú degustación de nueve pases, postres, cava, uvas y cotillón. Bebida incluida durante la cena. Suplemento de 20 € por dos copas premium.',
+      'form.fest.note': 'ℹ️ Se sirve para toda la mesa. Cenas del 24 y del 31 de diciembre.',
       'form.menu.label': 'Elige tu opción',
       'form.carta.title': '🍴 A la carta',
       'form.carta.desc': 'Pides libremente de nuestra carta.',
@@ -172,6 +175,11 @@
       'xmasStrip.desc': 'Jamón ibérico, cecina, calamar, cachopo, postres, café, chupito y bebida incluida.',
       'xmasStrip.unit': 'persona',
       'xmasStrip.cta': 'Reservar',
+      'festStrip.eyebrow': '24 y 31 de diciembre · Cena',
+      'festStrip.title': 'Nochebuena y <em>Fin de Año</em>',
+      'festStrip.desc': 'Menú degustación de nueve pases, postres, cava, uvas y cotillón. Bebida incluida durante la cena.',
+      'festStrip.unit': 'persona',
+      'festStrip.cta': 'Reservar',
       'cta.bookTable': 'Reservar mesa',
 
       // Carta tabs
@@ -602,6 +610,9 @@
       'form.navidad.title': '🎄 Christmas menu · €50/pax',
       'form.navidad.desc': 'Company lunches and dinners. Starters, squid, cachopo, desserts, coffee, liqueur shot and drinks included.',
       'form.navidad.note': 'ℹ️ The Christmas menu is served for the whole table. Available until 24 December.',
+      'form.fest.title': '🥂 Christmas Eve & New Year\'s Eve · €90/pax',
+      'form.fest.desc': 'Nine-course tasting menu, desserts, cava, grapes and party favours. Drinks included during dinner. €20 supplement for two premium glasses.',
+      'form.fest.note': 'ℹ️ Served for the whole table. Dinners on 24 and 31 December.',
       'form.menu.label': 'Choose your option',
       'form.carta.title': '🍴 À la carte',
       'form.carta.desc': 'Order freely from our menu.',
@@ -641,6 +652,11 @@
       'xmasStrip.desc': 'Iberian ham, cecina, squid, cachopo, desserts, coffee, liqueur shot and drinks included.',
       'xmasStrip.unit': 'per person',
       'xmasStrip.cta': 'Book',
+      'festStrip.eyebrow': '24 & 31 December · Dinner',
+      'festStrip.title': 'Christmas Eve & <em>New Year\'s Eve</em>',
+      'festStrip.desc': 'Nine-course tasting menu, desserts, cava, grapes and party favours. Drinks included during dinner.',
+      'festStrip.unit': 'per person',
+      'festStrip.cta': 'Book',
       'cta.bookTable': 'Book a table',
 
       // Menu tabs
@@ -1016,7 +1032,7 @@
 
   const HTML_KEYS = new Set([
     'hero.title', 'cocido.title', 'reservar.h1',
-    'cartaPage.h1', 'dondePage.h1', 'cocidoStrip.title', 'menudiaStrip.title', 'xmasStrip.title',
+    'cartaPage.h1', 'dondePage.h1', 'cocidoStrip.title', 'menudiaStrip.title', 'xmasStrip.title', 'festStrip.title',
     'how.metro.desc', 'how.bus.desc', 'how.walk.desc', 'how.car.desc'
   ]);
 
@@ -1571,6 +1587,9 @@
       if (menu === 'degustacion') {
         lines.push(bi('*Menú:* Menú degustación (27,90 €/pax) — para toda la mesa',
                       '*Menu:* Tasting menu (€27.90/pax) — for the whole table'));
+      } else if (menu === 'fiestas') {
+        lines.push(bi('*Menú:* Menú degustación Nochebuena / Fin de Año (90 €/pax) — para toda la mesa',
+                      '*Menu:* Christmas Eve / New Year\'s Eve tasting menu (€90/pax) — for the whole table'));
       } else if (menu === 'navidad') {
         lines.push(bi('*Menú:* Menú de Navidad (50 €/pax) — para toda la mesa',
                       '*Menu:* Christmas menu (€50/pax) — for the whole table'));
@@ -1716,86 +1735,164 @@
   }
 
 
-  // ---------- AVISO MENÚ DE NAVIDAD ----------
-  // Se muestra al entrar (una vez por sesión) hasta el 24/12/2026 incluido.
-  const XMAS_UNTIL = new Date(2026, 11, 24, 23, 59, 59);
-  const XMAS_LABELS = {
-    es: {
-      eyebrow: 'Comidas y cenas de empresa',
-      title: 'Menú de <em>Navidad</em> 2026',
-      price: 'Precio por persona',
-      items: [
-        'Pan con alioli y tomate',
-        'Tabla de jamón ibérico y queso curado',
-        'Cecina de León con straciatella de pistacho',
-        'Patatas bravas estilo Arantxa',
-        'Calamar playa a la plancha con papas arrugadas, alioli y mojo verde',
-        'Cachopo asturiano con patatas y pimientos'
-      ],
-      incl: '<strong>Incluye:</strong> pan, postres variados, café y chupito.',
-      drinks: '<strong>Bebida incluida:</strong> agua, cerveza, refrescos, vino blanco y vino tinto.',
-      book: 'Reserva con antelación',
-      close: 'Cerrar',
-      closeAria: 'Cerrar'
+  // ---------- AVISOS DE NAVIDAD ----------
+  // Cada menú se muestra hasta su fecha (inclusive). Se usa en el popup de entrada,
+  // en las filas de carta.html y en las opciones de reservar.html ([data-until="AAAA-MM-DD"]).
+  function untilDate(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d, 23, 59, 59);
+  }
+
+  const DEGUSTACION_ES = [
+    'Tablas de jamón ibérico y queso curado',
+    'Croquetas de gamba roja de Dénia',
+    'Bocadito de mi-cuit con mermelada de higos',
+    'Crema de marisco',
+    'Langostinos crujientes con salsa sweet chili',
+    'Saquitos de queso brie con trufa',
+    'Ceviche de corvina con ajo blanco, crema de calabaza, cebolla morada y almendras',
+    'Bacalao fresco a baja temperatura',
+    'Lingote de lomo bajo con raclette'
+  ];
+  const DEGUSTACION_EN = [
+    'Iberian ham and cured cheese boards',
+    'Red prawn croquettes from Dénia',
+    'Mi-cuit foie bite with fig jam',
+    'Seafood cream soup',
+    'Crispy king prawns with sweet chili sauce',
+    'Brie and truffle cheese pouches',
+    'Sea bass ceviche with ajo blanco, pumpkin cream, red onion and almonds',
+    'Fresh cod cooked at low temperature',
+    'Sirloin loin ingot with raclette'
+  ];
+
+  const XMAS_MENUS = [
+    {
+      id: 'fiestas', until: '2026-12-31', price: '90 €',
+      es: {
+        tab: 'Nochebuena y Fin de Año', eyebrow: 'Menú degustación · 24 y 31 de diciembre', title: 'Nochebuena y <em>Fin de Año</em>',
+        priceLabel: 'Por persona', items: DEGUSTACION_ES, numbered: true,
+        dessertsTitle: 'Postres', desserts: ['Tiramisú casero y sorbete de limón al cava', 'Cava, uvas y cotillón'],
+        incl: ['<strong>Incluye:</strong> menú degustación y bebida durante la cena (vinos, cervezas, refrescos, agua…).', '<strong>Suplemento 20 €:</strong> dos copas premium.']
+      },
+      en: {
+        tab: 'Christmas & New Year\'s Eve', eyebrow: 'Tasting menu · 24 & 31 December', title: 'Christmas Eve & <em>New Year\'s Eve</em>',
+        priceLabel: 'Per person', items: DEGUSTACION_EN, numbered: true,
+        dessertsTitle: 'Desserts', desserts: ['Homemade tiramisu and lemon-cava sorbet', 'Cava, grapes and party favours'],
+        incl: ['<strong>Includes:</strong> tasting menu and drinks during dinner (wine, beer, soft drinks, water…).', '<strong>€20 supplement:</strong> two premium glasses.']
+      }
     },
-    en: {
-      eyebrow: 'Company lunches and dinners',
-      title: 'Christmas <em>Menu</em> 2026',
-      price: 'Price per person',
-      items: [
-        'Bread with aioli and tomato',
-        'Iberian ham and cured cheese board',
-        'Cecina de León with pistachio stracciatella',
-        'Patatas bravas Arantxa style',
-        'Grilled beach squid with wrinkled potatoes, aioli and green mojo',
-        'Asturian cachopo with potatoes and peppers'
-      ],
-      incl: '<strong>Includes:</strong> bread, assorted desserts, coffee and liqueur shot.',
-      drinks: '<strong>Drinks included:</strong> water, beer, soft drinks, white wine and red wine.',
-      book: 'Book in advance',
-      close: 'Close',
-      closeAria: 'Close'
+    {
+      id: 'empresa', until: '2026-12-24', price: '50 €',
+      es: {
+        tab: 'Empresas', eyebrow: 'Comidas y cenas de empresa', title: 'Menú de <em>Navidad</em> 2026',
+        priceLabel: 'Por persona',
+        items: [
+          'Pan con alioli y tomate',
+          'Tabla de jamón ibérico y queso curado',
+          'Cecina de León con straciatella de pistacho',
+          'Patatas bravas estilo Arantxa',
+          'Calamar playa a la plancha con papas arrugadas, alioli y mojo verde',
+          'Cachopo asturiano con patatas y pimientos'
+        ],
+        incl: ['<strong>Incluye:</strong> pan, postres variados, café y chupito.', '<strong>Bebida incluida:</strong> agua, cerveza, refrescos, vino blanco y vino tinto.']
+      },
+      en: {
+        tab: 'Companies', eyebrow: 'Company lunches and dinners', title: 'Christmas <em>Menu</em> 2026',
+        priceLabel: 'Per person',
+        items: [
+          'Bread with aioli and tomato',
+          'Iberian ham and cured cheese board',
+          'Cecina de León with pistachio stracciatella',
+          'Patatas bravas Arantxa style',
+          'Grilled beach squid with wrinkled potatoes, aioli and green mojo',
+          'Asturian cachopo with potatoes and peppers'
+        ],
+        incl: ['<strong>Includes:</strong> bread, assorted desserts, coffee and liqueur shot.', '<strong>Drinks included:</strong> water, beer, soft drinks, white wine and red wine.']
+      }
     }
+  ];
+  const XMAS_UI = {
+    es: { book: 'Reserva con antelación', close: 'Cerrar', aria: 'Menús de Navidad' },
+    en: { book: 'Book in advance', close: 'Close', aria: 'Christmas menus' }
   };
 
+  // Muestra las filas/opciones [data-until] que aún estén vigentes.
   function setupXmasStrip() {
-    const strip = document.getElementById('xmasStrip');
-    const row = document.getElementById('xmasMenuRow');
-    if (new Date() > XMAS_UNTIL) return;
-    if (strip) strip.hidden = false;
-    if (row) row.hidden = false;
+    const now = new Date();
+    document.querySelectorAll('[data-until]').forEach(el => {
+      if (now <= untilDate(el.dataset.until)) el.hidden = false;
+    });
+  }
+
+  function xmasPanelHTML(m, L) {
+    const tag = L.numbered ? 'ol' : 'ul';
+    const list = '<' + tag + ' class="xmas-list' + (L.numbered ? ' numbered' : '') + '">' +
+      L.items.map(i => '<li>' + i + '</li>').join('') + '</' + tag + '>';
+    const desserts = L.desserts
+      ? '<div class="xmas-desserts"><div class="xmas-sub">' + L.dessertsTitle + '</div>' + L.desserts.map(d => '<p>' + d + '</p>').join('') + '</div>'
+      : '';
+    return '<div class="xmas-panel" data-menu="' + m.id + '" hidden>' +
+      '<div class="xmas-eyebrow">' + L.eyebrow + '</div>' +
+      '<h3>' + L.title + '</h3>' +
+      '<div class="xmas-price"><span>' + L.priceLabel + '</span><strong>' + m.price + '</strong></div>' +
+      list + desserts +
+      '<div class="xmas-incl">' + L.incl.map(t => '<p>' + t + '</p>').join('') + '</div>' +
+    '</div>';
   }
 
   function setupXmasPopup() {
-    if (new Date() > XMAS_UNTIL) return;
     if (/reservar\.html/.test(location.pathname)) return;
-    try { if (sessionStorage.getItem('arantxa.xmas') === '1') return; } catch (e) {}
-    const L = XMAS_LABELS[consentLang()];
+    // ?popup en la URL lo fuerza aunque ya se haya cerrado en esta sesión (útil para revisarlo).
+    const forced = new URLSearchParams(location.search).has('popup');
+    try { if (!forced && sessionStorage.getItem('arantxa.xmas') === '1') return; } catch (e) {}
+    const now = new Date();
+    const menus = XMAS_MENUS.filter(m => now <= untilDate(m.until));
+    if (!menus.length) return;
+    const lang = consentLang();
+    const U = XMAS_UI[lang];
+
+    const tabs = menus.length > 1
+      ? '<div class="xmas-tabs" role="tablist">' + menus.map(m =>
+          '<button type="button" role="tab" data-menu="' + m.id + '">' + m[lang].tab + '</button>').join('') + '</div>'
+      : '';
     const modal = document.createElement('div');
     modal.className = 'modal xmas-modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'Menú de Navidad');
+    modal.setAttribute('aria-label', U.aria);
     modal.innerHTML =
       '<div class="modal-box xmas-box">' +
-        '<button class="modal-close" data-modal-close aria-label="' + L.closeAria + '">✕</button>' +
+        '<button class="modal-close" data-modal-close aria-label="' + U.close + '">✕</button>' +
         '<img class="xmas-logo" src="assets/img/logo-dark-plate.png" alt="Restaurante Arantxa" width="72" height="72">' +
-        '<div class="xmas-eyebrow">' + L.eyebrow + '</div>' +
-        '<h3>' + L.title + '</h3>' +
-        '<div class="xmas-price"><span>' + L.price + '</span><strong>50 €</strong></div>' +
-        '<ul class="xmas-list">' + L.items.map(i => '<li>' + i + '</li>').join('') + '</ul>' +
-        '<div class="xmas-incl"><p>' + L.incl + '</p><p>' + L.drinks + '</p></div>' +
+        tabs +
+        menus.map(m => xmasPanelHTML(m, m[lang])).join('') +
         '<div class="xmas-actions">' +
-          '<a href="reservar.html" class="btn btn-primary">' + L.book + '</a>' +
-          '<button type="button" class="btn btn-ghost" data-modal-close>' + L.close + '</button>' +
+          '<a href="reservar.html" class="btn btn-primary">' + U.book + '</a>' +
+          '<button type="button" class="btn btn-ghost" data-modal-close>' + U.close + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(modal);
+
+    function show(id) {
+      modal.querySelectorAll('.xmas-panel').forEach(p => { p.hidden = p.dataset.menu !== id; });
+      modal.querySelectorAll('.xmas-tabs button').forEach(b => {
+        const on = b.dataset.menu === id;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const box = modal.querySelector('.xmas-box');
+      if (box) box.scrollTop = 0;
+    }
+    show(menus[0].id);
+
     const dismiss = () => {
       modal.classList.remove('open');
       try { sessionStorage.setItem('arantxa.xmas', '1'); } catch (e) {}
     };
     modal.addEventListener('click', e => {
+      const tab = e.target.closest('.xmas-tabs button');
+      if (tab) { show(tab.dataset.menu); return; }
       if (e.target === modal || e.target.closest('[data-modal-close]')) dismiss();
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
